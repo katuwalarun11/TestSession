@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACCA Practice Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F5F0; --paper-dark:#0F1720;
+    --ink:#1E2430; --ink-dark:#E8E6DF;
+    --sub:#5B6472; --sub-dark:#9AA3AF;
+    --line:#DEDACD; --line-dark:#2B3442;
+    --card:#FFFFFF; --card-dark:#161D28;
+    --accent:#8A3324;
+    --green:#1F7A4D; --green-bg:#E7F5EC;
+    --amber:#92650B; --amber-bg:#FDF3D8;
+    --grey-bg:#EFEDE5; --grey-bg-dark:#1C2430;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#0F1720; --ink:#E8E6DF; --sub:#9AA3AF;
+      --line:#2B3442; --card:#161D28; --accent:#D98B74;
+      --green:#5FD39B; --green-bg:#17322A;
+      --amber:#E2B457; --amber-bg:#33290F;
+      --grey-bg:#1C2430;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0F1720; --ink:#E8E6DF; --sub:#9AA3AF;
+    --line:#2B3442; --card:#161D28; --accent:#D98B74;
+    --green:#5FD39B; --green-bg:#17322A;
+    --amber:#E2B457; --amber-bg:#33290F;
+    --grey-bg:#1C2430;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:15px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:34px 16px 70px;}
+
+  header{margin-bottom:26px;}
+  .kicker{
+    font-size:11.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:7px;
+  }
+  h1{
+    font-family:"Source Serif 4",Georgia,serif; font-weight:700;
+    font-size:33px; line-height:1.18; margin:0 0 9px;
+  }
+  .sub{font-size:14px; color:var(--sub); line-height:1.6; max-width:62ch;}
+
+  .session{
+    display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+    background:var(--grey-bg); border-radius:10px;
+    padding:9px 13px; font-size:12.5px; color:var(--sub);
+    margin:18px 0 26px;
+  }
+  .session b{color:var(--ink);}
+  .sline{display:flex; align-items:flex-start; gap:9px; flex:1; min-width:0;}
+  .dotlive{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none;margin-top:7px;}
+  .dotoff{width:7px;height:7px;border-radius:50%;background:var(--sub);opacity:.5;flex:none;margin-top:7px;}
+  .session button{
+    font-family:inherit; font-size:12px; font-weight:600;
+    background:none; border:1px solid var(--line); color:var(--sub);
+    border-radius:7px; padding:4px 10px; cursor:pointer; margin-left:auto;
+  }
+  .session button:hover{border-color:var(--accent); color:var(--accent);}
+
+  .level{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    margin-bottom:14px; overflow:hidden;
+  }
+  .levelhead{
+    display:flex; align-items:center; gap:13px; width:100%;
+    background:none; border:none; font-family:inherit; color:inherit;
+    padding:18px 20px; cursor:pointer; text-align:left;
+  }
+  .levelhead:hover{background:var(--grey-bg);}
+  .lvnum{
+    flex:none; width:34px; height:34px; border-radius:50%;
+    background:var(--accent); color:#fff;
+    font-family:"Source Serif 4",Georgia,serif; font-weight:700; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .lvtext{flex:1; min-width:0; display:block;}
+  .lvname{
+    display:block;
+    font-family:"Source Serif 4",Georgia,serif; font-weight:700; font-size:19px;
+    line-height:1.3; margin-bottom:3px;
+  }
+  .lvmeta{display:block; font-size:12.5px; color:var(--sub); line-height:1.5;}
+  .chev{flex:none; font-size:13px; color:var(--sub); transition:transform .18s ease;}
+  .level.open .chev{transform:rotate(90deg);}
+
+  .subjects{display:none; padding:0 20px 8px;}
+  .level.open .subjects{display:block;}
+  .grouphead{
+    font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+    color:var(--sub); margin:14px 0 7px;
+  }
+
+  .subj{
+    display:flex; align-items:center; gap:12px;
+    border-top:1px solid var(--line);
+    padding:13px 2px; text-decoration:none; color:inherit;
+  }
+  .subj:first-of-type{border-top:none;}
+  .code{
+    flex:none; width:46px; text-align:center;
+    font-family:"Source Serif 4",Georgia,serif; font-weight:700; font-size:14px;
+    background:var(--grey-bg); color:var(--sub);
+    border-radius:7px; padding:5px 0;
+  }
+  .subj.ready .code{background:var(--accent); color:#fff;}
+  .sname{flex:1; min-width:0; font-size:14.5px; font-weight:600;}
+  .sname small{display:block; font-weight:400; font-size:12px; color:var(--sub); margin-top:1px;}
+  .tag{
+    flex:none; font-size:11px; font-weight:700;
+    border-radius:20px; padding:3px 11px;
+    background:var(--grey-bg); color:var(--sub);
+  }
+  .subj.ready .tag{background:var(--green-bg); color:var(--green);}
+  .subj.ready:hover{background:var(--grey-bg);}
+  .subj.ready:hover .sname{color:var(--accent);}
+  .subj.soon{cursor:default; opacity:.72;}
+
+  .note{
+    font-size:12.5px; color:var(--sub); line-height:1.6;
+    border-left:2px solid var(--line); padding-left:13px; margin-top:26px;
+  }
+  .note b{color:var(--ink);}
+
+  @media (max-width:520px){
+    .wrap{padding:24px 14px 56px;}
+    h1{font-size:27px;}
+    .levelhead{padding:15px 15px;}
+    .subjects{padding:0 15px 6px;}
+    .code{width:42px;}
+    .tag{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">ACCA Qualification</div>
+    <h1>Practice Tracker</h1>
+    <div class="sub">Pick a level, then a subject. Every subject keeps its own questions, notes, timing and full attempt history against your own login — nothing is shared between accounts, and nothing is ever deleted.</div>
+  </header>
+
+  <div class="session" id="session">
+    <span class="sline"><span class="dotoff"></span><span>Checking your sign-in…</span></span>
+  </div>
+
+  <div id="levels"></div>
+
+  <div class="note">
+    <b>Only Performance Management is built so far.</b> The other twelve are listed so the structure is ready — each one gets its own module, built chapter by chapter the same way PM was, from the Kaplan and BPP question banks. Ask for a subject when you want to start it.
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
+<script>
+/* ============ ACCA QUALIFICATION STRUCTURE ============
+   The thirteen exams of the ACCA Qualification, as ACCA sets them out:
+   three Applied Knowledge, six Applied Skills, and Strategic Professional
+   (two Essentials plus two chosen from four Options).
+   `href` is filled in once a subject's module exists; until then the row
+   is listed but not clickable. */
+const LEVELS = [
+  {
+    id:'knowledge', num:'1', name:'Applied Knowledge',
+    blurb:'A broad introduction to finance and the core accounting techniques.',
+    groups:[
+      {subjects:[
+        {code:'BT', name:'Business and Technology'},
+        {code:'MA', name:'Management Accounting'},
+        {code:'FA', name:'Financial Accounting'}
+      ]}
+    ]
+  },
+  {
+    id:'skills', num:'2', name:'Applied Skills',
+    blurb:'The broad, practical finance skills a strategic professional accountant needs.',
+    groups:[
+      {subjects:[
+        {code:'LW', name:'Corporate and Business Law'},
+        {code:'PM', name:'Performance Management', href:'pm.html',
+         note:'15 chapters · 875 questions · Kaplan Exam Kit + BPP Practice Kit'},
+        {code:'TX', name:'Taxation'},
+        {code:'FR', name:'Financial Reporting'},
+        {code:'AA', name:'Audit and Assurance'},
+        {code:'FM', name:'Financial Management'}
+      ]}
+    ]
+  },
+  {
+    id:'professional', num:'3', name:'Strategic Professional',
+    blurb:'Both Essentials, plus any two of the four Options.',
+    groups:[
+      {label:'Essentials — both required', subjects:[
+        {code:'SBL', name:'Strategic Business Leader'},
+        {code:'SBR', name:'Strategic Business Reporting'}
+      ]},
+      {label:'Options — choose two', subjects:[
+        {code:'AFM', name:'Advanced Financial Management'},
+        {code:'APM', name:'Advanced Performance Management'},
+        {code:'ATX', name:'Advanced Taxation'},
+        {code:'AAA', name:'Advanced Audit and Assurance'}
+      ]}
+    ]
+  }
+];
+
+/* ---- render ---- */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function subjectRow(s){
+  const ready = !!s.href;
+  const inner =
+    `<span class="code">${esc(s.code)}</span>` +
+    `<span class="sname">${esc(s.name)}${s.note?`<small>${esc(s.note)}</small>`:''}</span>` +
+    `<span class="tag">${ready?'Open ›':'Not built yet'}</span>`;
+  return ready
+    ? `<a class="subj ready" href="${esc(s.href)}">${inner}</a>`
+    : `<div class="subj soon" aria-disabled="true">${inner}</div>`;
+}
+
+function render(){
+  const counts = LEVELS.map(l => l.groups.reduce((n,g)=>n+g.subjects.length,0));
+  document.getElementById('levels').innerHTML = LEVELS.map((l,i)=>{
+    const built = l.groups.reduce((n,g)=>n+g.subjects.filter(s=>s.href).length,0);
+    const meta = `${counts[i]} exam${counts[i]===1?'':'s'} · ${built?built+' ready to practise':'none built yet'}`;
+    const body = l.groups.map(g =>
+      (g.label?`<div class="grouphead">${esc(g.label)}</div>`:'') +
+      g.subjects.map(subjectRow).join('')
+    ).join('');
+    return `<section class="level" id="lv-${l.id}">
+      <button class="levelhead" aria-expanded="false" aria-controls="sub-${l.id}" data-lv="${l.id}">
+        <span class="lvnum">${l.num}</span>
+        <span class="lvtext">
+          <span class="lvname">${esc(l.name)}</span>
+          <span class="lvmeta">${esc(l.blurb)} — ${meta}</span>
+        </span>
+        <span class="chev">▶</span>
+      </button>
+      <div class="subjects" id="sub-${l.id}">${body}</div>
+    </section>`;
+  }).join('');
+
+  document.querySelectorAll('.levelhead').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const sec = btn.parentElement;
+      const open = sec.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      try{ localStorage.setItem('acca_open_'+btn.dataset.lv, open?'1':'0'); }catch(e){}
+    });
+  });
+
+  // reopen whatever was open last time; otherwise open the level that has something built
+  let restored = false;
+  LEVELS.forEach(l=>{
+    let v = null;
+    try{ v = localStorage.getItem('acca_open_'+l.id); }catch(e){}
+    if(v==='1'){ openLevel(l.id); restored = true; }
+  });
+  if(!restored){
+    const first = LEVELS.find(l=>l.groups.some(g=>g.subjects.some(s=>s.href)));
+    if(first) openLevel(first.id);
+  }
+}
+function openLevel(id){
+  const sec = document.getElementById('lv-'+id);
+  if(!sec) return;
+  sec.classList.add('open');
+  const b = sec.querySelector('.levelhead'); if(b) b.setAttribute('aria-expanded','true');
+}
+
+/* ---- sign-in status ----------------------------------------------------
+   Purely informational. Each subject module runs its own login gate with
+   two-factor, so this page holds no answers and guards nothing; it just
+   saves you a surprise when you click through. The session is the same one
+   the modules use, so signing in once covers the whole site. */
+const SB_URL = "https://psjvmncafqmfazegpdmv.supabase.co";
+const SB_KEY = "sb_publishable_VuAKyrtGTedcDQcXskGRlA_Lvr0vYaq";
+async function showSession(){
+  const box = document.getElementById('session');
+  let sb = null;
+  try{ sb = window.supabase.createClient(SB_URL, SB_KEY); }catch(e){}
+  if(!sb){
+    box.innerHTML = '<span class="sline"><span class="dotoff"></span><span>Open a subject to sign in.</span></span>';
+    return;
+  }
+  let email = null;
+  try{
+    const {data} = await sb.auth.getSession();
+    email = data && data.session && data.session.user && data.session.user.email;
+  }catch(e){}
+  if(email){
+    box.innerHTML = `<span class="sline"><span class="dotlive"></span><span>Signed in as <b>${esc(email)}</b> — your history is waiting.</span></span>
+      <button id="signOutBtn">Sign out</button>`;
+    document.getElementById('signOutBtn').addEventListener('click', async ()=>{
+      try{ await sb.auth.signOut(); }catch(e){}
+      showSession();
+    });
+  }else{
+    box.innerHTML = '<span class="sline"><span class="dotoff"></span><span>Not signed in — opening a subject will ask for your login.</span></span>';
+  }
+}
+
+render();
+showSession();
+</script>
+</body>
+</html>
